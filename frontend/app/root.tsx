@@ -26,14 +26,14 @@ export const links: Route.LinksFunction = () => [
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" style={{ minHeight: "100vh", backgroundColor: "#f7f7f7" }}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
         <Links />
       </head>
-      <body>
+      <body style={{ minHeight: "100vh", backgroundColor: "inherit", margin: 0 }}>
         {children}
         <ScrollRestoration />
         <Scripts />

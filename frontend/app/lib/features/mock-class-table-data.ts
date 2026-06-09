@@ -38,4 +38,4 @@ export function generateMockClasses(count: number = 20): SchoolClass[] {
   });
 }
 
-export const classInfo: SchoolClass[] = generateMockClasses(0);
+export const classInfo: SchoolClass[] = generateMockClasses(5);

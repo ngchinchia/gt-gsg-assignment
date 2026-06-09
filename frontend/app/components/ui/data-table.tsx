@@ -32,12 +32,12 @@ export function DataTable<TData, TValue>({
   return (
     <div className="overflow-hidden">
       <Table>
-        <TableHeader className=" bg-border-gray">
+        <TableHeader className="bg-[#f7f7f7]">
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id}>
               {headerGroup.headers.map((header) => {
                 return (
-                  <TableHead key={header.id}>
+                  <TableHead className=" text-[#333333] font-extrabold" key={header.id}>
                     {header.isPlaceholder
                       ? null
                       : flexRender(
