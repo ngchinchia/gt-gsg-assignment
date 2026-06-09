@@ -1,3 +1,13 @@
-import { type RouteConfig, index, route } from "@react-router/dev/routes";
+import {
+  type RouteConfig,
+  index,
+  route,
+  layout,
+} from "@react-router/dev/routes";
 
-export default [index("routes/classes.tsx"),  route("teachers","routes/teachers.tsx")] satisfies RouteConfig;
+export default [
+  layout("layouts/shared-layout.tsx", [
+    index("routes/classes.tsx"),
+    route("teachers", "routes/teachers.tsx"),
+  ]),
+] satisfies RouteConfig;
