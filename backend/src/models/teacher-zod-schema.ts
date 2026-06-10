@@ -23,7 +23,6 @@ export const teacherSchema = z.object({
 
   contactNumber: z
     .string()
-    .min(1, "Work contact number is required.")
     // Ensures exactly 8 digits, starts with 3, 6, 8, or 9, and contains absolutely NO spaces or symbols
     .regex(/^[3689]\d{7}$/, "This work contact number is invalid."),
 });
