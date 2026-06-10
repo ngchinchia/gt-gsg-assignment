@@ -24,7 +24,7 @@ export const classFields: FormField<ClassForm>[] = [
     name: "teacherEmail",
     label: "Form Teacher",
     placeholder: "Assign a form teacher",
-    options: TEACHER_OPTIONS,
+    options: [],
   },
 ];
 
