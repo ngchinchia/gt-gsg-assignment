@@ -10,7 +10,7 @@ const app  = express()
 app.use(express.json())
 app.use(cors({
   origin: process.env.NODE_ENV === "production" 
-    ? "" //  frontend URL 
+    ? process.env.FRONTEND_URL //  frontend URL 
     : "*", // Allows everything during local development
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"]

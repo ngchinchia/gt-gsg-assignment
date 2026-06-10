@@ -13,7 +13,6 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "@types/express": "^5.0.6",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
@@ -24,7 +23,10 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@types/express": "^5.0.6",
     "@types/pg": "^8.20.0",
-    "tsx": "^4.22.4"
+    "@vercel/node": "^5.8.15",
+    "tsx": "^4.22.4",
+    "typescript": "^6.0.3"
   }
 }
