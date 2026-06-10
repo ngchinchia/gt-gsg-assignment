@@ -36,16 +36,15 @@ const columns = [
 ];
 
 export async function clientLoader() {
-  const isServer = typeof window === "undefined";
-  let apiUrl = isServer
-    ? `http://${import.meta.env.SERVER_HOST}:${import.meta.env.SERVER_PORT}`
-    : "";
+  const apiUrl = import.meta.env.VITE_API_URL || "";
 
   const response = await fetch(`${apiUrl}/api/classes`);
-  if (!response.ok)
+  
+  if (!response.ok) {
     throw new Response("Failed to fetch classes data", {
       status: response.status,
     });
+  }
 
   const rawData = await response.json();
   const classes = (rawData?.data || []).map((c: any, index: number) => ({
@@ -58,6 +57,7 @@ export async function clientLoader() {
 
   return { classes };
 }
+
 
 export default function ClassesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
