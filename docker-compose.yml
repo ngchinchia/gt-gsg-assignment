@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  # 1. Nginx Reverse Proxy
+  nginx:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
+    container_name: ${REVERSE_PROXY_HOST}
+    ports:
+      - ${REVERSE_PROXY_PORT}:${REVERSE_PROXY_PORT}
+    env_file: .env
+    volumes:
+      - ./nginx/default.conf.template:/etc/nginx/templates/default.conf.template
+    depends_on:
+      - frontend
+      - backend
+
+
+  # 2. React Router v7 SSR Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: development
+    
+    container_name: ${FRONTEND_HOST}
+    env_file: .env
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+  # 3. Express.js Backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: development
+    container_name: ${SERVER_HOST}
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+    env_file: .env
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+

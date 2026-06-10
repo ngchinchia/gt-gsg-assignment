@@ -17,7 +17,7 @@ import { useNavigate } from "react-router";
 import {
   teacherInfo,
   type Teacher,
-} from "@/lib/features/mock-teacher-table-data";
+} from "@/lib/mocks/mock-teacher-table-data";
 
 const columnHelper = createColumnHelper<Teacher>();
 

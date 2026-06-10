@@ -2,7 +2,7 @@ import { DataTable } from "@/components/ui/data-table";
 import {
   classInfo,
   type SchoolClass,
-} from "@/lib/features/mock-class-table-data";
+} from "@/lib/mocks/mock-class-table-data";
 import { createColumnHelper } from "@tanstack/react-table";
 import { useNavigate, useSearchParams } from "react-router";
 import { EmptyDataState } from "@/components/ui/empty-data-state";
