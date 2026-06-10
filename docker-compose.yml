@@ -43,4 +43,20 @@ services:
     volumes:
       - ./backend:/app
       - /app/node_modules
+    depends_on:
+      - postgre_db
 
+  # 4. PostgreSQL Database
+  postgre_db:
+    image: postgres:15-alpine
+    container_name: school_db_container-c
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - "${DB_PORT}:${DB_PORT}"
+    env_file: .env
+    volumes:
+      - ./backend/src/models/table-schema.sql:/docker-entrypoint-initdb.d/init.sql
