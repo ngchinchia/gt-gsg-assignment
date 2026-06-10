@@ -27,7 +27,7 @@ export const teacherFields: FormField<TeacherForm>[] = [
 
   {
     type: "text",
-    name: "workContactNumber",
+    name: "contactNumber",
     label: "Work Contact Number",
     placeholder: "Work contact number",
   },

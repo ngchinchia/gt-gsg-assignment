@@ -20,6 +20,7 @@ export type SelectFormField<T extends FieldValues> = {
   label: string;
   placeholder?: string;
   options: SelectOption[];
+  onFocus?: () => void;
 };
 
 export type FormField<T extends FieldValues> =

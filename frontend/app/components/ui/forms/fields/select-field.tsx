@@ -44,6 +44,11 @@ export default function SelectField<T extends FieldValues>({
             <Select
               value={controllerField.value}
               onValueChange={controllerField.onChange}
+                onOpenChange={(open) => {
+                if (open && field.onFocus) {
+                  field.onFocus(); 
+                }
+              }}
             >
               <SelectTrigger className="w-full">
                 <SelectValue placeholder={field.placeholder} />

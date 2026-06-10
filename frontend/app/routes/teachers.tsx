@@ -1,6 +1,6 @@
 import { DataTable } from "@/components/ui/data-table";
 import { createColumnHelper } from "@tanstack/react-table";
-import { useSearchParams } from "react-router";
+import { useLoaderData, useSearchParams } from "react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { EmptyDataState } from "@/components/ui/empty-data-state";
 import { useForm } from "react-hook-form";
@@ -14,10 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router";
-import {
-  teacherInfo,
-  type Teacher,
-} from "@/lib/mocks/mock-teacher-table-data";
+import { teacherInfo, type Teacher } from "@/lib/mocks/mock-teacher-table-data";
 
 const columnHelper = createColumnHelper<Teacher>();
 
@@ -45,26 +42,69 @@ const columns = [
   }),
 ];
 
+export async function clientLoader() {
+  const apiUrl = import.meta.env.VITE_API_URL || "";
+
+  const response = await fetch(`${apiUrl}/api/teachers`);
+
+  if (!response.ok) {
+    const errorPayload = await response.json().catch(() => ({}));
+    console.error("Backend error:", errorPayload.error || response.status);
+    return;
+  }
+
+  const rawData = await response.json();
+
+  const teacherArray = Array.isArray(rawData) ? rawData : rawData?.data || [];
+
+  const teachers = teacherArray.map((t: any, index: number) => ({
+    id: t.id || index + 1,
+    name: t.name,
+    subject: t.subject,
+    email: t.email,
+    workContact: t.contactNumber,
+  }));
+
+  return { teachers };
+}
+
 export default function TeachersPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const isFormActive = searchParams.get("view") === "create";
+  const { teachers } = useLoaderData();
+
   const form = useForm<TeacherForm>({
     resolver: zodResolver(teacherSchema),
     defaultValues: {
-      name: "",
-      subject: "",
-      email: "",
-      workContactNumber: "",
+      name: undefined,
+      subject: undefined,
+      email: undefined,
+      contactNumber: undefined,
     },
   });
 
   async function onSubmit(data: TeacherForm) {
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      console.log(data);
+      const apiUrl = import.meta.env.VITE_API_URL || "";
+
+      const response = await fetch(`${apiUrl}/api/teachers`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+
+      if (!response.ok) {
+        const errorPayload = await response.json().catch(() => ({}));
+        console.error("Backend error:", errorPayload.error || response.status);
+        return;
+      }
+
+      form.reset();
+      setSearchParams({});
+      navigate(".", { replace: true });
     } catch (error) {
-      console.log(error);
+      console.error("Failed to register teacher", error);
     }
   }
 
@@ -109,14 +149,11 @@ export default function TeachersPage() {
     );
   }
 
-  if (teacherInfo.length > 0)
+  if (teachers.length > 0)
     return (
-      <Card
-        className="w-full border-gray-100 shadow-[0_2px_6px_0_rgba(0,0,0,0.2)]"
-     
-      >
+      <Card className="w-full border-gray-100 shadow-[0_2px_6px_0_rgba(0,0,0,0.2)]">
         <CardContent className="flex flex-col  p-8 text-left">
-          <DataTable<Teacher, any> columns={columns} data={teacherInfo} />
+          <DataTable<Teacher, any> columns={columns} data={teachers} />
         </CardContent>
       </Card>
     );

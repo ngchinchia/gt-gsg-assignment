@@ -6,7 +6,7 @@ import { TEACHER_OPTIONS } from "./teacher-options";
 export const classFields: FormField<ClassForm>[] = [
   {
     type: "select",
-    name: "classLevel",
+    name: "level",
     label: "Class Level",
     placeholder: "Select a level",
     options: CLASS_LEVEL_OPTIONS,
@@ -14,16 +14,17 @@ export const classFields: FormField<ClassForm>[] = [
 
   {
     type: "text",
-    name: "className",
+    name: "name",
     label: "Class Name",
     placeholder: "Class Name",
   },
 
   {
     type: "select",
-    name: "formTeacher",
+    name: "teacherEmail",
     label: "Form Teacher",
     placeholder: "Assign a form teacher",
     options: TEACHER_OPTIONS,
   },
 ];
+

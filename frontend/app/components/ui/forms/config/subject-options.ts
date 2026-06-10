@@ -3,38 +3,38 @@ import type { SelectOption } from "../types/shared-types";
 export const SUBJECT_OPTIONS: SelectOption[] = [
   {
     label: "English Language",
-    value: "english-language",
+    value: "English Language",
   },
   {
     label: "Mother Tongue Language",
-    value: "mother-tongue-language",
+    value: "Mother Tongue Language",
   },
   {
     label: "Mathematics",
-    value: "mathematics",
+    value: "Mathematics",
   },
   {
     label: "Science",
-    value: "science",
+    value: "Science",
   },
   {
     label: "Art",
-    value: "art",
+    value: "Art",
   },
   {
     label: "Music",
-    value: "music",
+    value: "Music",
   },
   {
     label: "Physical Education",
-    value: "physical-education",
+    value: "Physical Education",
   },
   {
     label: "Social Studies",
-    value: "social-studies",
+    value: "Social Studies",
   },
   {
     label: "Character and Citizenship Education",
-    value: "character-citizenship-education",
+    value: "Character and Citizenship Education",
   },
 ];
