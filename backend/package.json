@@ -19,12 +19,16 @@
     "nodemon": "^3.1.14",
     "pg": "^8.21.0",
     "pg-hstore": "^2.3.4",
+    "swagger-jsdoc": "^6.3.0",
+    "swagger-ui-express": "^5.0.1",
     "ts-node": "^10.9.2",
     "zod": "^4.4.3"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/pg": "^8.20.0",
+    "@types/swagger-jsdoc": "^6.0.4",
+    "@types/swagger-ui-express": "^4.1.8",
     "@vercel/node": "^5.8.15",
     "tsx": "^4.22.4",
     "typescript": "^6.0.3"
