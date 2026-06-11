@@ -1,12 +1,6 @@
-import { DataTable } from "@/components/ui/data-table";
-import { type SchoolClass } from "@/lib/mocks/mock-class-table-data";
-import { createColumnHelper } from "@tanstack/react-table";
 import { useLoaderData, useNavigate, useSearchParams } from "react-router";
 import { EmptyDataState } from "@/components/ui/empty-data-state";
-import { Card, CardContent } from "@/components/ui/card";
 import { FormRenderer } from "@/components/ui/forms/form-renderer";
-import { Button } from "@/components/ui/button";
-import { ArrowLeft } from "lucide-react";
 import { useForm } from "react-hook-form";
 import {
   classSchema,
@@ -15,57 +9,31 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { classFields } from "@/components/ui/forms/config/class-form-config";
 import { useState } from "react";
-import { toast } from "sonner";
-import { handleError } from "@/lib/error-handler";
-
-const columnHelper = createColumnHelper<SchoolClass>();
-
-const columns = [
-  columnHelper.display({
-    id: "index",
-    header: "#",
-    cell: (info) => info.row.index + 1,
-  }),
-  columnHelper.accessor("level", {
-    header: "Class Level",
-  }),
-  columnHelper.accessor("name", {
-    header: "Class Name",
-  }),
-  columnHelper.accessor("formTeacherName", {
-    header: "Form Teacher",
-  }),
-];
+import { DataCard } from "@/components/ui/tables/data-card";
+import { FormLayout } from "@/components/ui/forms/form-layout";
+import { fetchData, submitForm } from "@/lib/utils";
+import type {
+  AvailableTeacherApiResponse,
+  ClassApiResponse,
+} from "@/types/api";
+import { classTableColumns } from "@/components/ui/tables/class-table-config";
 
 export async function clientLoader() {
-  const apiUrl = import.meta.env.VITE_API_URL || "";
+  const rawData = await fetchData<ClassApiResponse>("/api/classes");
 
-  try {
-    const response = await fetch(`${apiUrl}/api/classes`);
-
-    if (!response.ok) {
-      await handleError(response);
-      return { classes: [] };
-    }
-
-    const rawData = await response.json();
-    const classes = (rawData?.data || []).map((c: any, index: number) => ({
-      id: index + 1,
-      level: c.level,
-      name: c.name,
-      subject: c.subject,
-      formTeacherName: c.formTeacher?.name || "NA",
-    }));
-
-    return { classes };
-  } catch (error) {
-    if (error instanceof Error) {
-      await handleError(error);
-    } else {
-      await handleError(new Error("Unknown error occurred"));
-    }
+  if (!rawData?.data) {
     return { classes: [] };
   }
+
+  const classes = rawData.data.map((c, index) => ({
+    id: String(index + 1),
+    level: c.level,
+    name: c.name,
+    subject: c.subject,
+    formTeacherName: c.formTeacher?.name || "NA",
+  }));
+
+  return { classes };
 }
 
 export default function ClassesPage() {
@@ -91,124 +59,56 @@ export default function ClassesPage() {
   });
 
   async function handleTeacherSelectFocus() {
-    try {
-      const apiUrl = import.meta.env.VITE_API_URL || "";
+    const payload = await fetchData<AvailableTeacherApiResponse>(
+      "/api/teachers?status=available",
+    );
 
-      const response = await fetch(`${apiUrl}/api/teachers?status=available`);
+    if (!payload?.data) return;
 
-      if (!response.ok) {
-        await handleError(response);
-        return;
-      }
+    const teacherOptions = payload.data.map((t) => ({
+      label: t.name,
+      value: t.email,
+    }));
 
-      const payload = await response.json();
-      const availableTeachers = payload.data || [];
-
-      const teacherOptions = availableTeachers.map(
-        (t: { name: string; email: string }) => ({
-          label: t.name,
-          value: t.email,
-        }),
-      );
-
-      setDynamicFields((prevFields) =>
-        prevFields.map((field) =>
-          field.name === "teacherEmail"
-            ? { ...field, options: teacherOptions }
-            : field,
-        ),
-      );
-    } catch (error) {
-      if (error instanceof Error) {
-        await handleError(error);
-      } else {
-        await handleError(new Error("Unknown error occurred"));
-      }
-    }
+    setDynamicFields((prev) =>
+      prev.map((f) =>
+        f.name === "teacherEmail" ? { ...f, options: teacherOptions } : f,
+      ),
+    );
   }
 
   async function onSubmit(data: ClassForm) {
-    try {
-      const apiUrl = import.meta.env.VITE_API_URL || "";
-
-      const response = await fetch(`${apiUrl}/api/classes`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-
-      if (!response.ok) {
-        await handleError(response);
-        return;
-      }
-
-      form.reset();
-      setSearchParams({});
-      navigate(".", { replace: true });
-    } catch (error) {
-      if (error instanceof Error) {
-        await handleError(error);
-      } else {
-        await handleError(new Error("Unknown error occurred"));
-      }
-    }
+    await submitForm({
+      endpoint: "/api/classes",
+      data,
+      form,
+      onSuccess: () => setSearchParams({}),
+    });
   }
 
   if (isFormActive) {
     return (
-      <div className="space-y-4">
-        <form onSubmit={form.handleSubmit(onSubmit)}>
-          {form.formState.errors.root && (
-            <p className="text-sm font-medium text-red-500 mb-2">
-              {form.formState.errors.root.message}
-            </p>
-          )}
-
-          <Card
-            className="w-full border-gray-100 shadow-[0_2px_6px_0_rgba(0,0,0,0.2)]"
-            role="status"
-          >
-            <CardContent className="max-w-2xl flex flex-col p-8 text-left">
-              <FormRenderer
-                fields={dynamicFields}
-                register={form.register}
-                control={form.control}
-                errors={form.formState.errors}
-              />
-            </CardContent>
-          </Card>
-
-          <div className="mt-4 flex justify-end gap-4">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => navigate(-1)}
-              className="flex cursor-pointer items-center text-nav-blue hover:text-nav-blue gap-2 py-3 px-4 rounded-lg border border-nav-blue"
-            >
-              <ArrowLeft className="h-4 w-4" color="#135BB4" />
-              Back
-            </Button>
-
-            <Button
-              type="submit"
-              className="flex cursor-pointer items-center bg-nav-blue hover:bg-nav-blue/90 gap-2 py-3 px-4 rounded-lg border border-nav-blue"
-            >
-              Add Class
-            </Button>
-          </div>
+      <FormLayout
+        formId="class-form"
+        submitButtonText="Add Class"
+        isSubmitting={form.formState.isSubmitting}
+        onBackClick={() => navigate(-1)}
+      >
+        <form id="class-form" onSubmit={form.handleSubmit(onSubmit)}>
+          <FormRenderer
+            fields={dynamicFields}
+            register={form.register}
+            control={form.control}
+            errors={form.formState.errors}
+          />
         </form>
-      </div>
+      </FormLayout>
     );
   }
 
-  if (classes.length > 0)
-    return (
-      <Card className="w-full border-gray-100 shadow-[0_2px_6px_0_rgba(0,0,0,0.2)]">
-        <CardContent className="flex flex-col p-8 text-left">
-          <DataTable<SchoolClass, any> columns={columns} data={classes} />
-        </CardContent>
-      </Card>
-    );
+  if (classes.length > 0) {
+    return <DataCard columns={classTableColumns} data={classes} />;
+  }
 
   return (
     <EmptyDataState
