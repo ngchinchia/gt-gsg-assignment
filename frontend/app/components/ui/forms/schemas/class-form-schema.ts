@@ -22,7 +22,10 @@ export const classSchema = z.object({
       "Class name must follow the a specific format. Example: 'Class 1A'",
     ),
 
-  teacherEmail: z.email("This email address is invalid."),
+  teacherEmail: z
+    .string()
+    .trim()
+    .min(1, "Please select a form teacher.") 
 });
 
 export type ClassForm = z.infer<typeof classSchema>;
