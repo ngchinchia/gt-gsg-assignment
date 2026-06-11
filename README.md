@@ -13,7 +13,7 @@
 
 ## Deployment
 
-Frontend is deployed on Vercel.
+Application is deployed on Vercel.
 
 ---
 
@@ -29,7 +29,6 @@ Frontend is deployed on Vercel.
 
 ```bash
 git clone <repository-url>
-cd <repository-name>
 ```
 
 ### 2. Create Environment File
@@ -117,6 +116,16 @@ Any code changes made while the Docker containers are running will automatically
 4. Rate limiting is configured at **100 requests per minute per IP address** in the production deployment.
 
 5. Bot protection is enabled through challenge requests for suspicious non-browser traffic.
+
+6. CORS Access Allowed Origin is set to frontend domain.
+
+7. Database constraints are implemented.
+
+8. If deploying via containers, nginx can be configured for reverse proxy, headers, rate limiting.
+
+9. If using docker for production, select a smaller image version to reduce attack surface, configured low-privilege non-root user inside images, consider rootless
+   docker daemon setup for system level security link as follow: https://docs.docker.com/engine/security/rootless/
+
 
 ---
 
