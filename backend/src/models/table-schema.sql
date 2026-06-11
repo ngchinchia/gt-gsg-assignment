@@ -22,20 +22,29 @@ CREATE TABLE teachers (
   created_at       TIMESTAMPTZ     NOT NULL DEFAULT NOW()
 );
 
-
 CREATE TABLE classes (
   id           SERIAL       PRIMARY KEY,
-  level        VARCHAR(50)  NOT NULL, 
-  name         VARCHAR(50)  NOT NULL, 
-  
+
+  level        VARCHAR(50)  NOT NULL,
+  name         VARCHAR(50)  NOT NULL,
   -- A teacher can only manage 1 class
   teacher_id   INTEGER      NOT NULL UNIQUE
                             REFERENCES teachers(id)
                             ON DELETE RESTRICT
                             ON UPDATE CASCADE,
-                            
+
   created_at   TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
 
+  CONSTRAINT check_valid_level CHECK (
+    level IN (
+      'Primary 1',
+      'Primary 2',
+      'Primary 3',
+      'Primary 4',
+      'Primary 5',
+      'Primary 6'
+    )
+  ),
   -- Allows 'Class A' across multiple different levels
   CONSTRAINT unique_class_per_level UNIQUE (level, name)
 );
