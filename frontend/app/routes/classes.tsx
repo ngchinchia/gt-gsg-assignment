@@ -15,6 +15,8 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { classFields } from "@/components/ui/forms/config/class-form-config";
 import { useState } from "react";
+import { toast } from "sonner";
+import { handleError } from "@/lib/error-handler";
 
 const columnHelper = createColumnHelper<SchoolClass>();
 
@@ -38,26 +40,33 @@ const columns = [
 export async function clientLoader() {
   const apiUrl = import.meta.env.VITE_API_URL || "";
 
-  const response = await fetch(`${apiUrl}/api/classes`);
-  
-  if (!response.ok) {
-    throw new Response("Failed to fetch classes data", {
-      status: response.status,
-    });
+  try {
+    const response = await fetch(`${apiUrl}/api/classes`);
+
+    if (!response.ok) {
+      await handleError(response);
+      return { classes: [] };
+    }
+
+    const rawData = await response.json();
+    const classes = (rawData?.data || []).map((c: any, index: number) => ({
+      id: index + 1,
+      level: c.level,
+      name: c.name,
+      subject: c.subject,
+      formTeacherName: c.formTeacher?.name || "NA",
+    }));
+
+    return { classes };
+  } catch (error) {
+    if (error instanceof Error) {
+      await handleError(error);
+    } else {
+      await handleError(new Error("Unknown error occurred"));
+    }
+    return { classes: [] };
   }
-
-  const rawData = await response.json();
-  const classes = (rawData?.data || []).map((c: any, index: number) => ({
-    id: index + 1,
-    level: c.level,
-    name: c.name,
-    subject: c.subject,
-    formTeacherName: c.formTeacher?.name || "NA",
-  }));
-
-  return { classes };
 }
-
 
 export default function ClassesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -83,14 +92,12 @@ export default function ClassesPage() {
 
   async function handleTeacherSelectFocus() {
     try {
-   
       const apiUrl = import.meta.env.VITE_API_URL || "";
 
       const response = await fetch(`${apiUrl}/api/teachers?status=available`);
 
       if (!response.ok) {
-        const errorPayload = await response.json().catch(() => ({}));
-        console.error("Backend error:", errorPayload.error || response.status);
+        await handleError(response);
         return;
       }
 
@@ -112,7 +119,11 @@ export default function ClassesPage() {
         ),
       );
     } catch (error) {
-      console.error("Failed to load options asynchronously:", error);
+      if (error instanceof Error) {
+        await handleError(error);
+      } else {
+        await handleError(new Error("Unknown error occurred"));
+      }
     }
   }
 
@@ -127,8 +138,7 @@ export default function ClassesPage() {
       });
 
       if (!response.ok) {
-        const errorPayload = await response.json().catch(() => ({}));
-        console.error("Backend error:", errorPayload.error || response.status);
+        await handleError(response);
         return;
       }
 
@@ -136,7 +146,11 @@ export default function ClassesPage() {
       setSearchParams({});
       navigate(".", { replace: true });
     } catch (error) {
-      console.error("Unable to add class", error);
+      if (error instanceof Error) {
+        await handleError(error);
+      } else {
+        await handleError(new Error("Unknown error occurred"));
+      }
     }
   }
 

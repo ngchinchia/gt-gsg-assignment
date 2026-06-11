@@ -15,6 +15,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router";
 import { teacherInfo, type Teacher } from "@/lib/mocks/mock-teacher-table-data";
+import { toast } from "sonner";
+import { handleError } from "@/lib/error-handler";
 
 const columnHelper = createColumnHelper<Teacher>();
 
@@ -45,29 +47,36 @@ const columns = [
 export async function clientLoader() {
   const apiUrl = import.meta.env.VITE_API_URL || "";
 
-  const response = await fetch(`${apiUrl}/api/teachers`);
+  try {
+    const response = await fetch(`${apiUrl}/api/teachers`);
 
-  if (!response.ok) {
-    const errorPayload = await response.json().catch(() => ({}));
-    console.error("Backend error:", errorPayload.error || response.status);
-    return;
+    if (!response.ok) {
+      await handleError(response);
+      return { teachers: [] };
+    }
+
+    const rawData = await response.json();
+    const teacherArray = Array.isArray(rawData) ? rawData : rawData?.data || [];
+
+    const teachers = teacherArray.map((t: any, index: number) => ({
+      id: t.id || index + 1,
+      name: t.name,
+      subject: t.subject,
+      email: t.email,
+      workContact: t.contactNumber,
+    }));
+
+    return { teachers };
+  } catch (error) {
+    if (error instanceof Error) {
+      await handleError(error);
+    } else {
+      await handleError(new Error("Unknown error occurred"));
+    }
+
+    return { teachers: [] };
   }
-
-  const rawData = await response.json();
-
-  const teacherArray = Array.isArray(rawData) ? rawData : rawData?.data || [];
-
-  const teachers = teacherArray.map((t: any, index: number) => ({
-    id: t.id || index + 1,
-    name: t.name,
-    subject: t.subject,
-    email: t.email,
-    workContact: t.contactNumber,
-  }));
-
-  return { teachers };
 }
-
 export default function TeachersPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -95,8 +104,7 @@ export default function TeachersPage() {
       });
 
       if (!response.ok) {
-        const errorPayload = await response.json().catch(() => ({}));
-        console.error("Backend error:", errorPayload.error || response.status);
+        await handleError(response);
         return;
       }
 
@@ -104,7 +112,11 @@ export default function TeachersPage() {
       setSearchParams({});
       navigate(".", { replace: true });
     } catch (error) {
-      console.error("Failed to register teacher", error);
+      if (error instanceof Error) {
+        await handleError(error);
+      } else {
+        await handleError(new Error("Unknown error occurred"));
+      }
     }
   }
 
