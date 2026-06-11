@@ -15,6 +15,9 @@
 
 Application is deployed on Vercel.
 
+For simplicity sake, all commits are pushed directly to main instead of using a seperate branch.
+Working across team should create their own feat branch and submit a merge request.
+
 ---
 
 ## Prerequisites
